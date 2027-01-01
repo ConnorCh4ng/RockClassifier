@@ -1,6 +1,6 @@
-seed: 0
-raw_dir: data/raw_nju
-classes:
-  - igneous
-  - sedimentary
-  - metamorphic
+raw_dir: data/raw_nju/ThinSectionData
+class_folders:
+  南京大学火成岩教学薄片照片数据集: igneous
+  南京大学沉积岩教学薄片照片数据集: sedimentary
+  南京大学变质岩教学薄片照片数据集: metamorphic
+classes: [igneous, sedimentary, metamorphic]
