@@ -1,0 +1,18 @@
+File types: {'.xlsx': 3, '.jpg': 2634}
+Path depths (number of path parts): {3: 2634}
+  南京大学变质岩教学薄片照片数据集: 972 images, e.g. 变10硬绿泥石蓝晶石石英片岩1-1.jpg
+  南京大学沉积岩教学薄片照片数据集: 699 images, e.g. 沉10硅质岩屑砂岩1-1.jpg
+  南京大学火成岩教学薄片照片数据集: 963 images, e.g. 火10石英闪长岩1-1.jpg
+
+Images not listed in their section's photo column: 79 ['南京大学变质岩教学薄片照片数据集/南京大学变质岩教学薄片照片数据集/变25透闪石大理岩1-8.jpg', '南京大学变质岩教学薄片照片数据集/南京大学变质岩教学薄片照片数据集/变25透闪石大理岩1-9.jpg', '南京大学变质岩教学薄片照片数据集/南京大学变质岩教学薄片照片数据集/变25透闪石大理岩2-8.jpg', '南京大学变质岩教学薄片照片数据集/南京大学变质岩教学薄片照片数据集/变25透闪石大理岩2-9.jpg', '南京大学变质岩教学薄片照片数据集/南京大学变质岩教学薄片照片数据集/变25透闪石大理岩3-8.jpg']
+Photo names in the tables with no image file: 66 ['变25透闪石大理岩1-8变25透闪石大理岩1-9', '变25透闪石大理岩2-8变25透闪石大理岩2-9', '变25透闪石大理岩3-8变25透闪石大理岩3-9', '变67矽线石片麻岩1-1', '变67矽线石片麻岩1-2']
+
+             images  sections  rock_types
+genetic                                  
+igneous         963       120          39
+metamorphic     972       120          41
+sedimentary     699        84          28
+Total: 2634 images, 324 sections
+Images per section: {7: 2, 8: 278, 9: 44}
+
+Wrote notes\manifest.csv with 2634 rows.
