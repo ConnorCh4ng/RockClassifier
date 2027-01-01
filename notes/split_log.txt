@@ -1,0 +1,37 @@
+Confirmed duplicate pairs applied: 0
+
+Exclusions by class and reason:
+exclude_reason  (kept)  gypsum_plate   All
+genetic                                   
+igneous            960             3   963
+metamorphic        960            12   972
+sedimentary        669            30   699
+All               2589            45  2634
+
+Images per class and split:
+split        train  val  test   All
+genetic                            
+igneous        680  144   136   960
+metamorphic    688  136   136   960
+sedimentary    478   95    96   669
+All           1846  375   368  2589
+
+Sections (groups) per class and split:
+split        train  val  test  All
+genetic                           
+igneous         85   18    17  120
+metamorphic     86   17    17  120
+sedimentary     60   12    12   84
+All            231   47    46  324
+
+Share of sections per split: {'train': 0.713, 'val': 0.145, 'test': 0.142}
+
+Sections per CV fold (train+val only):
+fold
+0    56
+1    55
+2    55
+3    57
+4    55
+
+Wrote splits\split_v1.csv: 2634 rows, 2589 kept, columns ['relpath', 'sha256', 'section_id', 'group', 'genetic', 'label', 'excluded', 'exclude_reason', 'split', 'fold', 'rock_name', 'type_num', 'modality', 'stage_angle', 'image_idx', 'width', 'height']
