@@ -18,3 +18,9 @@ split:
   test_folds: 7
   val_folds: 6
   cv_folds: 5
+scale:
+  target_um_per_px: null   
+  processed_dir: data/processed
+patches:
+  sizes: [128, 224, 384]
+  empty_std_thresh: 0.02
