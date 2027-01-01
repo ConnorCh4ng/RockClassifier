@@ -20,3 +20,12 @@ def build_transforms(size, mean, std):
         T.ToTensor(), RandomRot90(), T.Normalize(mean, std)])
     eval_ = T.Compose([T.Resize(size), T.CenterCrop(size), T.ToTensor(), T.Normalize(mean, std)])
     return train, eval_
+
+class CropBottom:
+    """Remove the burned-in scale bar by cutting off the bottom strip of the image."""
+    def __init__(self, frac=0.15):
+        self.frac = frac
+
+    def __call__(self, img):
+        w, h = img.size
+        return img.crop((0, 0, w, int(round(h * (1 - self.frac)))))
