@@ -15,3 +15,8 @@ def test_parse_rejects_other_names():
 def test_parse_maps_file_spellings_to_table_spellings():
     assert parse("a/变67夕线石片麻岩2-1.jpg")["section_id"] == "变67矽线石片麻岩2"
     assert parse("a/沉14斑脱岩（膨润土）3-4.jpg")["section_id"] == "沉14斑脱岩3"
+
+def test_lighting_from_image_number():
+    assert parse("a/火1二辉橄榄岩1-1.jpg")["modality"] == "PPL"
+    assert parse("a/火1二辉橄榄岩1-4.jpg")["stage_angle"] == 30
+    assert parse("a/沉17亮晶砂屑石灰岩1-9.jpg")["modality"] == "XPL_gypsum"

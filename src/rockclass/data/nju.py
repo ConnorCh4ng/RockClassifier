@@ -28,13 +28,16 @@ def parse(relpath):
     stem = Path(relpath).stem.strip()
     m = FILE_PAT.match(stem)
     if not m:
-        return {"section_id": None, "image_idx": None, "type_num": None, "modality": None}
+        return {"section_id": None, "image_idx": None, "type_num": None,
+                "modality": None, "stage_angle": None}
     name = m["name"]
     for alias, table_name in NAME_ALIASES.items():
         name = name.replace(alias, table_name)
+    idx = int(m["img"])
+    modality, stage_angle = lighting(idx)
     return {"section_id": f"{m['prefix']}{m['type_num']}{name}{m['sec']}",
-            "image_idx": int(m["img"]), "type_num": int(m["type_num"]), "modality": None}
-
+            "image_idx": idx, "type_num": int(m["type_num"]),
+            "modality": modality, "stage_angle": stage_angle}
 
 def _find_header(raw):
     for i, row in raw.iterrows():
@@ -87,3 +90,13 @@ def load_info(raw_dir):
         raise ValueError(f"section IDs listed twice: {info.loc[dup, 'section_id'].tolist()[:5]}")
     print("sections per sheet:", info.groupby("source_sheet").size().to_dict())
     return info
+
+def lighting(idx):
+    """Lighting mode and stage angle from the image number."""
+    if idx == 1:
+        return "PPL", 0
+    if 2 <= idx <= 8:
+        return "XPL", (idx - 2) * 15
+    if idx == 9:
+        return "XPL_gypsum", 90
+    return None, None
