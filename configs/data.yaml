@@ -1,0 +1,8 @@
+genetic_of:
+  basalt: igneous
+  granite: igneous
+  marble: metamorphic
+  quartzite: metamorphic
+  coal: sedimentary
+  limestone: sedimentary
+  sandstone: sedimentary
