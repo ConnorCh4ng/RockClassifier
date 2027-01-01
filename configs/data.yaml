@@ -19,7 +19,7 @@ split:
   val_folds: 6
   cv_folds: 5
 scale:
-  target_um_per_px: null   
+  target_um_per_px: 1.77     # chosen 2027-01-01 from the 10_preprocess candidate table (>=384px: 0.991, upsampled 0.65)
   processed_dir: data/processed
 patches:
   sizes: [128, 224, 384]
