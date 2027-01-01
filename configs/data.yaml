@@ -1,8 +1,6 @@
-genetic_of:
-  basalt: igneous
-  granite: igneous
-  marble: metamorphic
-  quartzite: metamorphic
-  coal: sedimentary
-  limestone: sedimentary
-  sandstone: sedimentary
+seed: 0
+raw_dir: data/raw_nju
+classes:
+  - igneous
+  - sedimentary
+  - metamorphic

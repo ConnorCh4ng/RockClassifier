@@ -1,30 +1,14 @@
+"""Check and hash every image in the manifest. Writes notes/inspect.csv."""
 from pathlib import Path
-import imagehash
-import numpy as np
 import pandas as pd
-from PIL import Image
+import yaml
+from rockclass.data.inspect import inspect
 
-RAW = Path("data/raw")
-
-def inspect(path):
-    rec = {"ok": False, "file_bytes": path.stat().st_size}
-    try:
-        with Image.open(path) as im:
-            rec.update(format=im.format, mode=im.mode, width=im.width,
-                       height=im.height, n_frames=getattr(im, "n_frames", 1))
-            q = getattr(im, "quantization", None)
-            rec["jpeg_q_mean"] = float(np.mean(q[0])) if q else np.nan
-            im.load()                          # full decode: catches truncated files
-            rgb = im.convert("RGB")
-            rec["phash"] = str(imagehash.phash(rgb))
-            rec["dhash"] = str(imagehash.dhash(rgb))
-        rec["ok"] = True
-    except Exception as e:
-        rec["error"] = repr(e)
-    return rec
+with open("configs/data.yaml", encoding="utf-8") as f:
+    raw = Path(yaml.safe_load(f)["raw_dir"])
 
 df = pd.read_csv("notes/manifest.csv")
-info = pd.DataFrame([inspect(RAW / r) for r in df.relpath])
+info = pd.DataFrame([inspect(raw / r) for r in df.relpath])
 out = pd.concat([df, info.drop(columns="file_bytes")], axis=1)
 out.to_csv("notes/inspect.csv", index=False)
 
