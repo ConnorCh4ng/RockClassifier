@@ -1,0 +1,33 @@
+# Baseline patch CNN. Override any value from the command line, e.g.
+#   python scripts/train_cnn.py --config configs/train/cnn_base.yaml --set train.lr=3e-4
+run_name: cnn_base
+seed: 0
+data:
+  data_config: configs/data.yaml
+  split_csv: splits/split_v1.csv
+  modality: XPL               # XPL | PPL | all
+  patch_size: 224             # pixels at scale.target_um_per_px
+  train_patches_per_image: 8  # random patches drawn from each training image per epoch
+  eval_stride: 224            # grid step for validation patches (= patch size: no overlap)
+  empty_std_thresh: 0.02      # drop patches whose grayscale std is below this (0-1 scale)
+  num_workers: 4
+aug:
+  mode: geo_photo             # none | geo | geo_photo
+  brightness: 0.1
+  contrast: 0.1
+model:
+  widths: [32, 64, 128, 256]
+  dropout: 0.2
+train:
+  epochs: 40
+  batch_size: 64              # patches per batch (= images per batch x patches per image)
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  schedule: cosine            # cosine | step | none
+  warmup_epochs: 2
+  step_every_epochs: 10       # only for schedule: step
+  patience: 8                 # early stopping on section-level balanced accuracy
+  amp: false                  # mixed precision (CUDA only)
+  imbalance: weights          # weights | sampler | none
+  device: auto                # auto | cpu | cuda
+  deterministic: true
