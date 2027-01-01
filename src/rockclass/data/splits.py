@@ -1,12 +1,22 @@
-import numpy as np
+import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
 
-def assign_folds(labels, groups, n_splits=5, seed=0):
-    """Return a fold number per item, balancing labels and never splitting a group."""
-    labels, groups = np.asarray(labels), np.asarray(groups)
-    folds = np.full(len(labels), -1)
-    cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    for k, (_, test) in enumerate(cv.split(np.zeros(len(labels)), labels, groups)):
-        folds[test] = k
+def group_split(df, n_splits, seed, strat="genetic"):
+    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    a, b = next(sgkf.split(df, df[strat], groups=df["group"]))
+    return df.iloc[a], df.iloc[b]
+
+
+def mark(df, mask, reason):
+    m = mask & (df["exclude_reason"] == "")
+    df.loc[m, "exclude_reason"] = reason
+
+
+def assign_folds(df, pool_mask, n_splits, seed, strat="genetic"):
+    folds = pd.Series(-1, index=df.index)
+    pool = df[pool_mask]
+    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    for k, (_, vi) in enumerate(sgkf.split(pool, pool[strat], groups=pool["group"])):
+        folds.loc[pool.index[vi]] = k
     return folds

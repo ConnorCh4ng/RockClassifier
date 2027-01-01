@@ -3,7 +3,7 @@ import hashlib
 from PIL import Image
 from rockclass.data.files import list_files
 from rockclass.data.hashing import sha256
-from rockclass.data.inspect import inspect
+from rockclass.data.image_checks import inspect
 
 
 def test_sha256_matches_hashlib_across_chunks(tmp_path):

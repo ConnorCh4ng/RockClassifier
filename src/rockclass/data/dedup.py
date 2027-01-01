@@ -1,52 +1,38 @@
+import imagehash
+import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 
 
-def hamming(a, b):
-    """Number of differing bits between two hex hash strings."""
-    return (int(a, 16) ^ int(b, 16)).bit_count()
+def hamming_matrix(hex_hashes):
+    B = np.stack([imagehash.hex_to_hash(h).hash.flatten() for h in hex_hashes]).astype(np.float32)
+    s = B.sum(axis=1)
+    return s[:, None] + s[None, :] - 2 * B @ B.T
 
 
-def near_duplicate_pairs(hashes, max_distance):
-    """Index pairs (i, j), i < j, whose 64-bit hex hashes differ by <= max_distance bits.
-
-    Missing hashes (None/NaN, from unreadable images) never match.
-    """
-    idx = [i for i, h in enumerate(hashes) if isinstance(h, str)]
-    bits = np.array([int(h, 16) for h in hashes if isinstance(h, str)], dtype=np.uint64)
-    pairs = []
-    for k in range(len(idx)):
-        close = np.flatnonzero(np.bitwise_count(bits[k + 1:] ^ bits[k]) <= max_distance)
-        pairs.extend((idx[k], idx[k + 1 + int(m)]) for m in close)
-    return pairs
+def near_pairs(Dp, Dd, t_p, t_d):
+    near = (Dp <= t_p) | (Dd <= t_d)
+    return np.argwhere(np.triu(near, k=1))
 
 
-def group_items(n, pairs, base_groups=None):
-    """Union-find: return an integer group ID for each of n items.
+class UnionFind:
+    def __init__(self, items):
+        self.parent = {x: x for x in items}
 
-    Items joined by a pair share a group. If base_groups (e.g. thin-section IDs) is
-    given, items with the same base group are joined too.
-    """
-    parent = list(range(n))
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]   # path compression
+            x = self.parent[x]
+        return x
 
-    def find(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
+    def union(self, a, b):
+        self.parent[self.find(a)] = self.find(b)
 
-    def union(i, j):
-        a, b = find(i), find(j)
-        parent[max(a, b)] = min(a, b)
 
-    if base_groups is not None:
-        base_groups = list(base_groups)
-        if len(base_groups) != n:
-            raise ValueError("base_groups must have one entry per item")
-        if any(g is None or g != g for g in base_groups):
-            raise ValueError("base_groups contains missing values")
-        first = {}
-        for i, g in enumerate(base_groups):
-            union(i, first.setdefault(g, i))
-    for i, j in pairs:
-        union(i, j)
-    return np.array([find(i) for i in range(n)], dtype=int)
+def show_pair(raw_dir, path_a, path_b, title_a="", title_b=""):
+    fig, ax = plt.subplots(1, 2, figsize=(8, 4))
+    for a, p, t in zip(ax, (path_a, path_b), (title_a, title_b)):
+        a.imshow(Image.open(raw_dir / p).convert("RGB"))
+        a.set_title(t, fontsize=8)
+        a.axis("off")
+    return fig
