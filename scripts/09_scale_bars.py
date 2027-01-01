@@ -156,6 +156,13 @@ def main():
 
     # One field of view per section: use the section's median bar length (robust to +-1 px JPEG noise)
     m["bar_px_section"] = m.groupby("section_id")["bar_px"].transform("median")
+    # Sections whose bar cannot be detected (e.g. no white box) can get a hand-measured length in
+    # an optional bar_px column of notes/scale_bars.csv; it is used only where nothing was measured.
+    if "bar_px" in labels:
+        manual = labels.dropna(subset=["bar_px"]).set_index("section_id")["bar_px"]
+        fill = m["bar_px_section"].isna()
+        m.loc[fill, "bar_px_section"] = m.loc[fill, "section_id"].map(manual)
+        print(f"Hand-measured bar lengths used for {m.loc[fill & m['bar_px_section'].notna(), 'section_id'].nunique()} section(s)")
     m["um_per_px"] = m["bar_um"] / m["bar_px_section"]
     m["camera"] = camera(m)
     Path("figures").mkdir(exist_ok=True)
@@ -175,7 +182,11 @@ def main():
 
     m[["relpath", "section_id", "camera", "bar_px", "bar_px_section", "bar_um", "um_per_px"]].to_csv(OUT, index=False)
     print(f"\nwrote {OUT}")
-    if no_bar.any() or no_label:
+    # Images without their own bar are fine when their section has one (shared field of view);
+    # only images left without a um-per-pixel value block 10_preprocess.py.
+    lacking = m["um_per_px"].isna()
+    if lacking.any():
+        print("Sections without um_per_px:", sorted(m.loc[lacking, "section_id"].unique()))
         sys.exit("Some images lack a bar length or label: fix these before 10_preprocess.py.")
 
 
