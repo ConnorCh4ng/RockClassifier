@@ -24,3 +24,12 @@ Why the Nanjing dataset:
 - **Groups:** thin-section IDs can be used to keep each section within one split.
 
 The Kaggle work is preserved at the git tag `kaggle-attempt`.
+
+## Near-duplicate review (NJU)
+
+`scripts/03_dedup.py` with pHash/dHash cut-offs of 10 flagged 13 image pairs from
+different sections. Images from the same section are usually 18-36 apart, and no
+cross-section pair was close on both hashes. All 13 were checked by eye (notebook
+Pair viewer, with full-resolution crops for the two same-rock pairs 变8云英岩 2/3 and
+沉28沉积石英岩 2/3). None shows the same field of view, so none is a duplicate.
+`notes/confirmed_dup_pairs.csv` is left empty, and each thin section is its own split group.
