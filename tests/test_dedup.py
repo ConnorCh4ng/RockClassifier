@@ -1,30 +1,37 @@
-import pytest
-from rockclass.data.dedup import group_items, hamming, near_duplicate_pairs
+import imagehash
+import numpy as np
+from PIL import Image
+
+from rockclass.data.dedup import UnionFind, hamming_matrix, near_pairs
 
 
-def test_hamming():
-    assert hamming("ff00", "ff00") == 0
-    assert hamming("ff00", "ff03") == 2
+def _hash(arr):
+    return str(imagehash.phash(Image.fromarray(arr)))
 
 
-def test_near_duplicate_pairs_threshold_and_missing():
-    hashes = ["0" * 16, None, "0" * 15 + "3", float("nan"), "f" * 16]
-    assert near_duplicate_pairs(hashes, 1) == []
-    assert near_duplicate_pairs(hashes, 2) == [(0, 2)]
-    assert near_duplicate_pairs(hashes, 64) == [(0, 2), (0, 4), (2, 4)]
+def test_hamming_matrix_matches_imagehash():
+    rng = np.random.default_rng(0)
+    imgs = [rng.integers(0, 255, (64, 64), dtype=np.uint8) for _ in range(4)]
+    hashes = [_hash(a) for a in imgs]
+    D = hamming_matrix(hashes)
+    assert D.shape == (4, 4) and np.allclose(np.diag(D), 0) and np.allclose(D, D.T)
+    h = [imagehash.hex_to_hash(x) for x in hashes]
+    assert D[0, 1] == h[0] - h[1]            # imagehash's own Hamming distance
 
 
-def test_group_items_is_transitive():
-    g = group_items(5, [(0, 1), (1, 2)])
-    assert g[0] == g[1] == g[2]
-    assert len({g[0], g[3], g[4]}) == 3
+def test_near_pairs_finds_a_copy():
+    rng = np.random.default_rng(1)
+    a = rng.integers(0, 255, (64, 64), dtype=np.uint8)
+    b = rng.integers(0, 255, (64, 64), dtype=np.uint8)
+    hashes = [_hash(a), _hash(b), _hash(a)]  # image 2 is a copy of image 0
+    D = hamming_matrix(hashes)
+    pairs = {tuple(p) for p in near_pairs(D, D, 0, 0)}
+    assert (0, 2) in pairs and (0, 1) not in pairs
 
 
-def test_group_items_merges_base_groups_linked_by_a_pair():
-    g = group_items(5, [(1, 2)], base_groups=["s1", "s1", "s2", "s2", "s3"])
-    assert len(set(g[:4])) == 1 and g[4] != g[0]
-
-
-def test_group_items_rejects_missing_base_groups():
-    with pytest.raises(ValueError):
-        group_items(2, [], base_groups=["s1", float("nan")])
+def test_union_find_is_transitive():
+    uf = UnionFind(["a", "b", "c", "d"])
+    uf.union("a", "b")
+    uf.union("b", "c")
+    assert uf.find("a") == uf.find("c")
+    assert uf.find("d") != uf.find("a")
