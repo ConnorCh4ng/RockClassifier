@@ -1,6 +1,8 @@
 import numpy as np
 from PIL import Image, ImageOps
 
+from rockclass.data.transforms import CropBottom
+
 
 def k_edges(N, n_bins):
     return np.logspace(np.log10(2 / N), np.log10(0.5), n_bins + 1)
@@ -27,8 +29,10 @@ def power_spectrum(gray, n_bins=24):
     return k_centers(N, n_bins), Pk
 
 
-def pk_features(path, size, n_bins):
+def pk_features(path, size, n_bins, crop_bottom_frac=0.15):
+    """log P(k) normalized by total power, after removing the scale bar and center-cropping."""
     with Image.open(path) as im:
-        g = ImageOps.fit(im.convert("L"), (size, size), method=Image.LANCZOS)
+        g = CropBottom(crop_bottom_frac)(im.convert("L"))
+        g = ImageOps.fit(g, (size, size), method=Image.LANCZOS)
     _, Pk = power_spectrum(np.asarray(g, dtype=np.float64) / 255, n_bins)
     return np.log(Pk / Pk.sum())
