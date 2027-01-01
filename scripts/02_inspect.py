@@ -1,20 +1,26 @@
-"""Check and hash every image in the manifest. Writes notes/inspect.csv."""
 from pathlib import Path
+
 import pandas as pd
-import yaml
-from rockclass.data.inspect import inspect
+from tqdm import tqdm
 
-with open("configs/data.yaml", encoding="utf-8") as f:
-    raw = Path(yaml.safe_load(f)["raw_dir"])
+from rockclass.data.image_checks import color_stats, inspect
+from rockclass.utils import load_config
 
-df = pd.read_csv("notes/manifest.csv")
-info = pd.DataFrame([inspect(raw / r) for r in df.relpath])
-out = pd.concat([df, info.drop(columns="file_bytes")], axis=1)
-out.to_csv("notes/inspect.csv", index=False)
 
-print("unreadable:", (~out.ok).sum())
-if "error" in out:
-    print(out.loc[~out.ok, ["relpath", "error"]].to_string())
-print(out["format"].value_counts())
-print(out["mode"].value_counts())
-print(out[["width", "height"]].describe())
+def main():
+    cfg = load_config()
+    RAW = Path(cfg["raw_dir"])
+    man = pd.read_csv("notes/manifest.csv")
+    rows = []
+    for rel in tqdm(man["relpath"]):
+        rec = {"relpath": rel, **inspect(RAW / rel)}
+        if rec["ok"]:
+            rec.update(color_stats(RAW / rel))
+        rows.append(rec)
+    meta = man.merge(pd.DataFrame(rows), on="relpath")
+    print("failed to open:", (~meta["ok"]).sum())
+    meta.to_csv("notes/metadata.csv", index=False)
+
+
+if __name__ == "__main__":
+    main()
